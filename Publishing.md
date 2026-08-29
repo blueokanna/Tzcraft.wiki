@@ -66,15 +66,20 @@ RUSTDOCFLAGS="--cfg docsrs" cargo +nightly doc --all-features --no-deps
 
 ## Dependencies
 
-Both dependencies are optional and exact-pinned:
+Both dependencies are optional and exact-pinned, and both are wired up
+**`no_std` by default**: `default-features = false` means enabling the
+`serde` (text) or `binary` (compact) feature never pulls the standard
+library into the dependency graph.
 
 ```toml
-nextjson = { version = "=0.1.4", features = ["derive"], optional = true }
-rustbinary = { version = "=0.1.6", optional = true, features = ["std"] }
+nextjson = { version = "=0.1.4", default-features = false, features = ["derive"], optional = true }
+rustbinary = { version = "=0.1.7", default-features = false, features = ["alloc"], optional = true }
 ```
 
 There is **no third-party date/time library** in the dependency graph: the
 `migration` module is documentation only. Exact pins (`=`) keep the MSRV
 and wire behaviour reproducible. They are deliberate: a caret range would
 let a future release silently raise the MSRV or change behaviour that this
-crate depends on.
+crate depends on (`rustbinary` 0.1.7 needs only the `alloc` core, so the
+`is_multiple_of`-using feature-gated modules that need Rust 1.87+ are never
+compiled and the 1.81 MSRV holds).

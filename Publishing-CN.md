@@ -55,11 +55,11 @@ RUSTDOCFLAGS="--cfg docsrs" cargo +nightly doc --all-features --no-deps
 
 ## 依赖
 
-两个依赖均为可选且精确锁定：
+两个依赖均为可选、精确锁定，且**默认都是 `no_std`**：`default-features = false` 意味着启用 `serde`（文本）或 `binary`（紧凑二进制）特性时绝不会把标准库拉进依赖图。
 
 ```toml
-nextjson = { version = "=0.1.4", features = ["derive"], optional = true }
-rustbinary = { version = "=0.1.6", optional = true, features = ["std"] }
+nextjson = { version = "=0.1.4", default-features = false, features = ["derive"], optional = true }
+rustbinary = { version = "=0.1.7", default-features = false, features = ["alloc"], optional = true }
 ```
 
-依赖图中**没有任何第三方日期时间库**：`migration` 模块只是文档。精确锁定（`=`）保证 MSRV 与线格式行为可复现，是刻意的：caret 范围会让未来版本悄悄抬高 MSRV 或改变本 crate 依赖的行为。
+依赖图中**没有任何第三方日期时间库**：`migration` 模块只是文档。精确锁定（`=`）保证 MSRV 与线格式行为可复现，是刻意的：caret 范围会让未来版本悄悄抬高 MSRV 或改变本 crate 依赖的行为（`rustbinary` 0.1.7 只启用 `alloc` 核心，依赖 Rust 1.87+ 的 `is_multiple_of` 模块全部在特性门控内不会编译，因此 1.81 的 MSRV 依然成立）。
